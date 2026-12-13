@@ -44,58 +44,18 @@ uv run --locked python detect_chainsaw.py "D:/test_samples" -u 4 -t 0.08 -p 0.5
 uv run --locked python detect_chainsaw_gui.py
 ```
 
-<img src="doc/images/1.JPG" width="400"> 
-	
+![Desktop analysis settings](doc/images/desktop.png)
 
-* Click «Select directory» to choose the directory which contains the input files for the algorithm. A file dialog will open and you can navigate through your drives to find desired folder. You can include subfolders by checking "Include Subfolders" box.
+1. Drop a folder onto **Recordings** or click to browse. The desktop app expects nonempty, mono 8 kHz files with a lowercase `.wav` extension. Enable **Include subfolders** to scan nested folders. Recording names must be unique within the batch.
+2. Select the model and expand **Advanced settings** if needed. The GUI starts with the legacy defaults of 0.080 for VAD and 0.40 for probability. It remembers your thresholds, worker count and theme. CPU workers process segments of long recordings.
+3. Click **Start analysis**. The log shows extraction and classification progress. Wait for the analysis to finish before closing the window.
+4. Sort or filter detections by recording name. Select a row to inspect the first 30 seconds in the waveform and spectrogram. **Play clip** plays the full segment. **Export Excel** saves all detections.
 
-* After choosing the desired directory, .wav files that are going to be processed will appear in the text box  «Files to be processed» and button "Run" will be activated. In case you have selected wrong directory, you can change by clicking «Change directory». You can also choose the number of threads to be used for the execution.
+### Output files
 
-* Before clicking "Run", you can check the box "Delete intermediate files" to delete features extracted during the analysis. However if you keep these intermediate files, you can repeat analysis without changing vad threshold (changing only probability threshold) much faster, since features of audio files would be already extracted. 
+The desktop app creates a timestamped folder under `Chainsaw results/` in the input directory. Each run includes an `analysis_info_*.txt` report with start and finish times, settings and completion status. **Open folder** shows that run's extracted WAV clips, a clip index (`clips.json`) and, when there are detections, a Raven-compatible `results_chainsaw.txt`. The app skips its output folders during recursive scans.
 
-   <img src="doc/images/2.JPG" width="400">
-
-- Click on "Advanced Parameters" to expand the tab for the configuration of the algorithm.
-
-  <img src="doc/images/4.JPG" width="400">
-
-  
-
-* After clicking "Run", GUI will disappear and execution continues on command prompt.
-
-	<img src="doc/images/gui-img-between.JPG" width="800">
-
-* When execution finishes, GUI will appear again presenting the results. 
-
-  <img src="doc/images/gui-img05.JPG" width="400">
-
-  
-
-* If you click "Save as .txt", "Save as .xlsx", current showing results will be saved in the corresponding filetype and a message with the directory and the filename of the saved file will pop up.
-
-   <img src="doc/images/gui-img-res-save.JPG" width="400">
-
-* An example of an excel file exported through the tool:
-
-  <img src="doc/images/gui-img-res-save-xl.JPG" width="1000">
-
-  
-
-* In case the following screen appeared after execution of the tool, no chainsaw segments were detected through the analysis.
-
-	<img src="doc/images/5.JPG" width="400">
-
-
-
------
-## OUTPUT (what kind of files are created at the end of the analysis)
-In both command line and GUI version of the tool, the output files are the same.
-Throughout analysis, two folders are created inside the primary folder; 1) A "features" folder, which consists of the acoustic features that are necessary
-for classification. 2) An "extracted_segments" folder, which consists of the acoustic segments that are classified as chainsaw by the algorithm. The naming convention reflects the temporal location of each segment and the corresponding `chainsaw` class probability
-
-In the case of the GUI version a txt file is created, containing the begin/end date and time of the analysis and the settings/parameters chosen for the current analysis. Also, depending on user choices in the last step, extra output files can be created (e.g. one .xlsx or one (raven compatible) .txt file presenting the results).
-
---------
+**Reuse cached features** stores intermediate data in the application cache so you can rerun a batch with a different probability threshold. Disable it for a fresh run with temporary features. The CLI continues to use `features/` and `extracted_segments/` directly in the recordings folder.
 
 ## License
 MIT 
@@ -106,7 +66,7 @@ Copyright (c) 2021 **Nikolaos Stefanakis, Konstantinos Psaroulakis, Nikonas Simo
 -----
 
 ## How to reference
-If you find any of this library useful for your research please cite as:
+If you found this tool useful in your research, please cite the following paper.
 
 N. Stefanakis, K. Psaroulakis, N. Simou and C. Astaras, "An open-access system for long-range chainsaw sound detection", in Proceedings of EUSIPCO (2022).
 

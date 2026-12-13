@@ -23,16 +23,16 @@ def create_timestamp(eventTime):
     return h,m,s   
 
 #%% 
-def classify_features(pathIN,modelfileName,Nclasses,probThresh):
+def classify_features(pathIN,modelfileName,Nclasses,probThresh, feature_dir=None):
     # from tensorflow.keras.models import Model
     from tensorflow.keras.models import load_model
     import tensorflow as tf
     
     Fs=8000
-    featurePathIN=(pathIN + '/' + 'features')
+    featurePathIN = feature_dir or os.path.join(pathIN, 'features')
     pathOUT=(pathIN + '/' + 'extracted_segments')
     model = load_model(modelfileName)
-    filenamesIN = glob.glob(os.path.join(featurePathIN,'*.obj'))  
+    filenamesIN = sorted(glob.glob(os.path.join(glob.escape(featurePathIN), '*.obj')))
     cnt=0
     idxs=[]
     uDurs=[]
@@ -64,10 +64,10 @@ def classify_features(pathIN,modelfileName,Nclasses,probThresh):
         
         if Nsamples>0:
             try:
-                probs = model.predict(featMatrix,batch_size=16)
+                probs = model.predict(featMatrix, batch_size=16, verbose=0)
             except:
                 featMatrix=tf.expand_dims(featMatrix,axis = -1)
-                probs = model.predict(featMatrix,batch_size=16)
+                probs = model.predict(featMatrix, batch_size=16, verbose=0)
             probs=np.reshape(probs,(Nsamples,Nclasses))
             sawPR=probs[:,0]  
             positiveArgs=np.argwhere(sawPR>probThresh)
@@ -137,6 +137,9 @@ def classify_features(pathIN,modelfileName,Nclasses,probThresh):
         df.to_csv((pathIN + '/' + textName + '.txt'), index=False, header=True, sep='\t', columns=columnsOrder) #, mode='a')                
 
     
+    return [os.path.basename(item["outName"]) for item in save_params]
+
+
 def save_audio(save_params, ind):
 
     sr = 8000  
