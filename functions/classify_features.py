@@ -42,8 +42,8 @@ def classify_features(pathIN,modelfileName,Nclasses,probThresh):
     import tensorflow as tf
     
     Fs=8000
-    featurePathIN=(pathIN + '/' + 'Features')
-    pathOUT=(pathIN + '/' + 'Extracted_segments')
+    featurePathIN=(pathIN + '/' + 'features')
+    pathOUT=(pathIN + '/' + 'extracted_segments')
     model = load_model(modelfileName)
     filenamesIN = glob.glob(os.path.join(featurePathIN,'*.obj'))  
     positiveSegments=np.zeros((0,2))     

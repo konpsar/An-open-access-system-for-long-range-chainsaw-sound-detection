@@ -44,7 +44,7 @@ def main(pathIN, VADthresh, probThresh, nopREQ, del_temp=True, model = 'pcen_rnn
     
     for wavName in wavs:
         pool=multiprocessing.Pool(nopUSE)
-        fileDuration=librosa.get_duration(filename=wavName)
+        fileDuration=librosa.get_duration(path=wavName)
         sr=librosa.get_samplerate(wavName)
         durations.append(fileDuration)       
 

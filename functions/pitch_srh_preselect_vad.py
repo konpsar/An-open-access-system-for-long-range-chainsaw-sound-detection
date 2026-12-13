@@ -40,7 +40,7 @@ def lpcresidual(x,L,shift,order):
         segment=np.multiply(segment,win)
 #        print(segment)     
 #        A,e,k=lpc(segment,order) #<-------- lpc based on 
-        A=librosa.core.lpc(segment,order)
+        A=librosa.core.lpc(segment, order=order)
         #LPCcoeff= not implemented 
         inv=lfilter(A,1,segment)
         numerator=np.sum(np.power(segment,2))

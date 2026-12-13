@@ -139,7 +139,7 @@ def extract_pcen_feature(wavName,outputFilePath,durations,timeBorders,segmIdx,VA
     Function to extract PCEN features for each wav file.
     '''
     find_active_segments = \
-            lambda srh,threshold: (np.argwhere(srh>threshold), srh.size)
+            lambda srh,threshold: (np.flatnonzero(srh>threshold), srh.size)
 
     NcontAct=3 #6
     Nelastic=1 # 21
@@ -198,7 +198,7 @@ def extract_pcen_feature(wavName,outputFilePath,durations,timeBorders,segmIdx,VA
     else:
         with open(name2save,'rb') as fid:
             dataIN = pickle.load(fid,encoding='latin1')  
-        if dataIN['VADthresh']==threshold:
+        if dataIN['VADthresh']==VADthresh:
             run_segment=False
             print('Features for file ' + name2save + ' already extracted, will not re-calculate them')
         else:
@@ -211,7 +211,7 @@ def extract_pcen_feature(wavName,outputFilePath,durations,timeBorders,segmIdx,VA
             srh,timePoints,sampleIdxs =  pitch_srh_preselect(sIN,Fs,F0min,F0max,hopDurVAD_ms,frameDurVAD_ms,NbinsSRH)
             keptIdxs,Nu=find_active_segments(srh,VADthresh)    
         except:
-            randIN=10**(-24)*(np.random.rand(np.shape(sIN))-0.5)    
+            randIN=10**(-24)*(np.random.random(sIN.shape)-0.5)
             srh,timePoints,sampleIdxs =  pitch_srh_preselect(sIN+randIN,Fs,F0min,F0max,hopDurVAD_ms,frameDurVAD_ms,NbinsSRH)
             keptIdxs,Nu=find_active_segments(srh,VADthresh)            
 #            keptIdxs=np.zeros((0,))

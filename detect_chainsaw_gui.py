@@ -725,7 +725,7 @@ class Ui_MainWindow(object):
     def listen_active_wav(self):
         if self.filelist.currentText()=="Select file":
             return
-        from playsound import playsound
+        from playsound3 import playsound
         playsound(self.extracted_wavs[self.filelist.currentText()])
 
     def run_main(self):
