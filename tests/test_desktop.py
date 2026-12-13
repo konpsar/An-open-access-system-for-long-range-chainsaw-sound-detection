@@ -30,7 +30,7 @@ class DesktopTest(unittest.TestCase):
             sf.write(folder / "example.wav", signal, 8000)
             window.folder = folder
             window.recursive.setChecked(True)
-            window.cache.setChecked(False)
+            self.assertTrue(window.delete_intermediate.isChecked())
             review = window.review
             loop = QEventLoop()
             window.process.finished.connect(loop.quit)
@@ -47,6 +47,7 @@ class DesktopTest(unittest.TestCase):
                 self.assertIs(window.stack.currentWidget(), review, window.logs.toPlainText())
                 report, = window.output.glob("analysis_info_*.txt")
                 info = report.read_text(encoding="utf-8")
+                self.assertIn("Delete intermediate files: True", info)
                 self.assertIn("Status: Completed", info)
                 self.assertIn("Subfolders: Included", info)
                 self.assertIn(f"Probability threshold: {probability}", info)

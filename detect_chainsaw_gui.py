@@ -88,9 +88,13 @@ class Window(QMainWindow):
             form.addRow(name, stepper(name, field))
             field.setValue(self.settings.value(name, default, type=type(default)))
             field.valueChanged.connect(lambda value, key=name: self.settings.setValue(key, value))
-        self.cache = QCheckBox("Reuse cached features")
-        self.cache.setChecked(True)
-        form.addRow(self.cache)
+        self.delete_intermediate = QCheckBox("Delete intermediate files")
+        self.delete_intermediate.setToolTip(
+            "Remove temporary features after this run to save disk space. "
+            "Uncheck to keep and reuse features in future analyses."
+        )
+        self.delete_intermediate.setChecked(True)
+        form.addRow(self.delete_intermediate)
         self.fields.hide()
         right.addWidget(self.fields)
         right.addStretch()
@@ -200,8 +204,8 @@ class Window(QMainWindow):
         job = dict(folder=str(self.folder), recursive=self.recursive.isChecked(),
                    files=list(map(str, self.files)), output=str(self.output),
                    workers=self.workers.value(), vad=self.vad.value(), model=self.model.currentData(),
-                   probability=self.probability.value(), cache=QStandardPaths.writableLocation(
-                       QStandardPaths.CacheLocation) if self.cache.isChecked() else None)
+                   probability=self.probability.value(), cache=None if self.delete_intermediate.isChecked() else
+                   QStandardPaths.writableLocation(QStandardPaths.CacheLocation))
         self.stack.setCurrentIndex(1)
         self.stage.setText("Preparing recordings…")
         self.bar.setRange(0, 0)

@@ -63,7 +63,7 @@ def run(job):
         f"VAD threshold: {job['vad']}\n"
         f"Probability threshold: {job['probability']}\n"
         f"CPU workers: {job['workers']}\n"
-        f"Reuse cached features: {bool(job['cache'])}\n"
+        f"Delete intermediate files: {not job['cache']}\n"
     )
     report.write_text(settings + "(Analysis not finished)\n", encoding="utf-8")
     status = "Failed"

@@ -55,7 +55,7 @@ uv run --locked python detect_chainsaw_gui.py
 
 The desktop app creates a timestamped folder under `Chainsaw results/` in the input directory. Each run includes an `analysis_info_*.txt` report with start and finish times, settings and completion status. **Open folder** shows that run's extracted WAV clips, a clip index (`clips.json`) and, when there are detections, a Raven-compatible `results_chainsaw.txt`. The app skips its output folders during recursive scans.
 
-**Reuse cached features** stores intermediate data in the application cache so you can rerun a batch with a different probability threshold. Disable it for a fresh run with temporary features. The CLI continues to use `features/` and `extracted_segments/` directly in the recordings folder.
+**Delete intermediate files** is enabled by default to save disk space. The desktop app removes temporary features after each run and keeps the reports and audio clips. Uncheck it to store and reuse features in the application cache. Enabling it again leaves earlier cache entries untouched. The CLI continues to use `features/` and `extracted_segments/` directly in the recordings folder.
 
 ## License
 MIT 
