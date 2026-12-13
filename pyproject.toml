@@ -1,0 +1,18 @@
+[project]
+name = "chainsaw-detector"
+version = "1.1.0"
+description = "Long-range chainsaw sound detection in field recordings"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "librosa>=0.10.2,<0.12",
+    "numpy>=1.26,<2",
+    "openpyxl>=3.1,<4",
+    "pandas>=2.2,<3",
+    "playsound3>=2,<4",
+    "pyqt5>=5.15.10,<6",
+    "scipy>=1.11,<2",
+    "soundfile>=0.12,<1",
+    "tabulate>=0.9,<1",
+    # Keep Keras 2 for the bundled HDF5 model.
+    "tensorflow>=2.15.1,<2.16",
+]

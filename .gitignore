@@ -3,3 +3,5 @@
 chain_gui/
 *.pyc
 drafts/
+.venv/
+__pycache__/
