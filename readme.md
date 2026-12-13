@@ -6,72 +6,43 @@
 > 
 > **³** Forest Research Institute, Hellenic Agricultural Organization ”Demeter”, 57006 Vasilika, Thessaloniki
 -----
-## Initial setup 
-1) Extract the folder containing the source files in any directory of your hard drive.
-2) Install [anaconda], by downloading the installer from the official website. (e.g. Anaconda3-2020.02-Windows-x86_64.exe).
-After installation, "anaconda prompt" will show up in the program list.
-3) Open anaconda prompt and navigate to the folder which contains the code. (e.g. by typing "cd D:/MyDocuments/viopar/code_copy_20200608")
-        
-	<img src="doc/images/gui-img1.JPG" width="800">
-	
-4) In Anaconda prompt type:
-    ```sh
-    pip install -r requirements.txt
-    ```
-​    in order to install all required libraries.
-​    This might take some time but it is important for this procedure to be completed successfully.
------
-## Running the algorithm on your data
-The system should be ready to run by now. You can run the tool by calling "detect_chainsaw.py" function for the command line version or "detect_chainsaw_gui.py" for the GUI version.
+## Set up with uv
 
-1) Open anaconda prompt and navigate to the source code.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then open a terminal in the repository root (the directory containing `pyproject.toml` and `models/`). Run all commands from there so the detector can find its model and GUI resources.
 
-<img src="doc/images/gui-img01.JPG" width="400">
+```sh
+uv sync --locked
+uv run --locked python detect_chainsaw.py --help
+```
 
+uv downloads Python 3.11 if needed and installs the locked dependencies in `.venv`. You can run both interfaces without activating the environment. The project uses TensorFlow 2.15 with Keras 2 for the bundled HDF5 model.
 
+After pulling changes, repeat `uv sync --locked`. To change dependencies, use `uv add` or `uv remove` and commit both `pyproject.toml` and `uv.lock`. The two `tested_environment_*.txt` files document historical installations.
 
-2)  1) Run the command line version by passing as argument the path of the folder which contains the recordings to be analyzed.
-For example, if the path is "D:/test_samples", then we can simply type (in anaconda prompt):
-    ```sh
-    python detect_chainsaw.py D:/test_samples
-    ```
+## Analyze recordings
 
-<img src="doc/images/cmd-img2.JPG" width="800">
+Use a writable directory containing 8 kHz WAV files. The first run may take longer while the audio libraries compile and cache functions.
 
+### Command line
 
+Replace the example directory with your recordings folder. The CLI reads `.wav` files directly inside that folder.
 
-* The path of the folder which contains the recordings is the only mandatory input argument.
-* Additional input parameters can be given as follows;
-    * The **VAD threshold value**,  which determines in a way the "sensitivity" of the algorithm.  We can alter the VAD threshold by typing the following command
-        ```py
-        python detect_chainsaw.py D:/test_samples 0 -t xxx
-        ```
-        where xxx is the desired value. The default value is 0.08. Furthermore, the minimum acceptable value is 0.078 and there is no upper limit. However, very high values of the threshold will not trigger any detections
-    * **Number of CPUs** to be used. For example, if we want to engage 4 CPUs, we can type:
-        ```py
-        python detect_chainsaw.py D:/test_samples -u 4
-        ```
-    * **Classifier's probability threshold**. For example, if we want to set a probability threshold equal to 0.5, we can type:
-        
-        ```py
-        python detect_chainsaw.py D:/test_samples -p 0.5
-        ```
-        The default value of the probability threshold is 0.75.
-    
-* After waiting an amount of time a proportionate to the number of input files, execution will be completed and you will see results printed in anaconda prompt. If you finished the analysis, you can quit anaconda prompt. 
+```sh
+uv run --locked python detect_chainsaw.py "D:/test_samples"
+uv run --locked python detect_chainsaw.py "D:/test_samples" -u 4 -t 0.08 -p 0.5
+```
 
-<img src="doc/images/cmd-img3.JPG" width="800"> 
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `-u` | 6 | Requested number of worker processes |
+| `-t` | 0.078 | Activity detection threshold. Higher values reduce sensitivity. |
+| `-p` | 0.75 | Minimum classifier probability for a detection |
 
+### Graphical interface
 
-
-2) Run the graphical version of the tool by running: 
-		``` sh
-		python detect_chainsaw_gui.py
-		```	
-
-
-
-
+```sh
+uv run --locked python detect_chainsaw_gui.py
+```
 
 <img src="doc/images/1.JPG" width="400"> 
 	
@@ -82,7 +53,7 @@ For example, if the path is "D:/test_samples", then we can simply type (in anaco
 
 * Before clicking "Run", you can check the box "Delete intermediate files" to delete features extracted during the analysis. However if you keep these intermediate files, you can repeat analysis without changing vad threshold (changing only probability threshold) much faster, since features of audio files would be already extracted. 
 
-   <img src="doc/images/2.JPG" width="00">
+   <img src="doc/images/2.JPG" width="400">
 
 - Click on "Advanced Parameters" to expand the tab for the configuration of the algorithm.
 
@@ -92,7 +63,7 @@ For example, if the path is "D:/test_samples", then we can simply type (in anaco
 
 * After clicking "Run", GUI will disappear and execution continues on command prompt.
 
-	<img src="doc/images/gui-img-between.JPG" width="800"> -->
+	<img src="doc/images/gui-img-between.JPG" width="800">
 
 * When execution finishes, GUI will appear again presenting the results. 
 
@@ -125,23 +96,6 @@ for classification. 2) An "extracted_segments" folder, which consists of the aco
 In the case of the GUI version a txt file is created, containing the begin/end date and time of the analysis and the settings/parameters chosen for the current analysis. Also, depending on user choices in the last step, extra output files can be created (e.g. one .xlsx or one (raven compatible) .txt file presenting the results).
 
 --------
-
-#### Important notes:
-1) Tool accepts recordings with Sampling rate = 8kHz.
-
-2) Tool only looks for `.wav` files inside the target folder without searching any subfolders.
-
-3) Currently, the algorithm is capable of detecting chainsaw sounds only.
-
-4) For long-duration recordings, the tool is configured to utilize many CPUs at the same time.
-
-5) Two environment configurations where the current version of the system was tested are included in the project folder as "tested_environment_1.txt" and "tested_environment_2.txt". You can refer to them for any error you face regarding the libraries.
-
-6) In case of any notice/ideas/proposals/issues regarding the system, you can open an issue in the project or contact us directly.
-
-[anaconda]: <https://anaconda.org/>
-
------
 
 ## License
 MIT 

@@ -65,7 +65,7 @@ def main():
     
     inputWavPath=args.pathIN 
     outputDataPath=args.pathIN
-    wavFileNames=[]
+    durations=[]
     
 #%% Specify classicication model and number of classes   
     modelfileName='pcen_rnn4_cl2_RMED_allARUs_run0.hdf5';
@@ -81,11 +81,10 @@ def main():
 #%% do the job  
     folder_with_recordings=(inputWavPath + '/*.wav')
     for wavName in glob.glob(folder_with_recordings):
-        pool=multiprocessing.Pool(nopUSE)
-        fileDuration=librosa.get_duration(filename=wavName)
+        fileDuration=librosa.get_duration(path=wavName)
         sr=librosa.get_samplerate(wavName)
         if sr==8000:
-            wavFileNames.append(wavName)                     
+            durations.append(fileDuration)
             if fileDuration<maxDur:
                 timeBorders=np.array((0,fileDuration))   
             else:
@@ -95,15 +94,15 @@ def main():
                 
             Nsegm=timeBorders.size    
             
-            for segmIdx in range(Nsegm-1): #range(0,Nsegm-1):       
-                pool.apply_async(extract_features, args=(wavName,outputDataPath,timeBorders,segmIdx,VADthresh))
-
-            pool.close()
-            pool.join() 
+            with multiprocessing.Pool(nopUSE) as pool:
+                pool.starmap(extract_features, [
+                    (wavName, outputDataPath, durations, timeBorders, i, VADthresh)
+                    for i in range(Nsegm - 1)
+                ])
         else:
             print(wavName.split(os.sep)[-1] + ' has a sampling rate different than 8000  Hz, will not process this audio file ')
  #%% Run classifier and extract positive .wav segments       
-    classify_features(outputDataPath,f"Models/{modelfileName}",Nclasses,probThresh)    
+    classify_features(outputDataPath,f"models/{modelfileName}",Nclasses,probThresh)
 
 if __name__ == "__main__":
     main()
