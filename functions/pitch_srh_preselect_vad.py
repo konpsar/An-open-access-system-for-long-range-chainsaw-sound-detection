@@ -8,49 +8,50 @@ use only for the needs of VAD
 """
 import numpy.matlib
 import numpy as np
-from scipy.signal import lfilter
 import librosa
 
-def lpcresidual(x,L,shift,order):
-    '''
-    Function for LPC residual calculation  
-    (translation of  lpcresidual.m in covarep/glottalsource)
+def lpcresidual(x, L, shift, order):
+    """Compute energy-normalized LPC residuals in bounded batches.
 
-        Parameters:
-                x (1D array): Input Signal 
-                L (int): Analysis window length
-                shift (int) : Analysis window hop size 
-                order (int): order of AR model for the LPC calculation 
-        Returns:
-                res (1D array:  Residual (Inverse filtered) of the input signal 
-    '''
-#    x=np.reshape(x,(x.size,1))
-    shift=int(np.round(shift))
-    order=int(np.round(order))
-    start=0
-    L=int(np.round(L))
-    stop=start+L
-    res=np.zeros((len(x),),dtype=float)
-    #LPCcoef=np.zeros((order+1,np.round(len(x)/shift)),dtype=float)
-    
-    win=np.hanning(L)
-#    win=np.reshape(win,(L,1))
-    while stop<x.size:
-        segment=x[start:stop]
-        segment=np.multiply(segment,win)
-#        print(segment)     
-#        A,e,k=lpc(segment,order) #<-------- lpc based on 
-        A=librosa.core.lpc(segment, order=order)
-        #LPCcoeff= not implemented 
-        inv=lfilter(A,1,segment)
-        numerator=np.sum(np.power(segment,2))
-        denominator=np.sum(np.power(inv,2))
-        inv=inv*np.sqrt(numerator/denominator)
-        res[start:stop]=res[start:stop]+inv
-        start=start+shift
-        stop=stop+shift
-    return res
+    Based on the original Python translation of lpcresidual.m in
+    covarep/glottalsource (COVAREP).
 
+    Args:
+        x: One-dimensional input signal.
+        L: Analysis window length in samples.
+        shift: Hop size in samples.
+        order: Autoregressive model order.
+
+    Returns:
+        The overlap-added residual signal, with the same length as x.
+    """
+    length, hop, order = map(round, (L, shift, order))
+    result = np.zeros(len(x), dtype=float)
+    if len(x) <= length:
+        return result
+
+    # The original loop only processes frames whose stop is strictly below len(x).
+    frames = np.lib.stride_tricks.sliding_window_view(x[:-1], length)[::hop]
+    window = np.hanning(length)
+    batch_size = 256
+    for first in range(0, len(frames), batch_size):
+        block = frames[first:first + batch_size] * window
+        coefficients = librosa.lpc(block, order=order, axis=1)
+
+        # With denominator 1, the causal filter is the first L convolution samples.
+        filtered = np.empty_like(block)
+        for row, (samples, taps) in enumerate(zip(block, coefficients)):
+            filtered[row] = np.convolve(samples, taps)[:length]
+
+        energy = np.sum(np.power(block, 2), axis=1)
+        residual_energy = np.sum(np.power(filtered, 2), axis=1)
+        filtered *= np.sqrt(energy / residual_energy)[:, None]
+
+        # Preserve the original overlap-add order across batch boundaries.
+        for index, residual in enumerate(filtered, first):
+            start = index * hop
+            result[start:start + length] += residual
+    return result
 
 
 def SRH(specMat, nHarmonics, f0min, f0max):
